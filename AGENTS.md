@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Private data (applications, participants, memberships, events) is readable only via RLS `has_role(auth.uid(),'admin')`; no table write grants to clients — why: browser requests can't be trusted.
+- All writes go through SECURITY DEFINER RPCs: `submit_application` (public, validated), `decide_application_project` and `remove_membership` (admin-checked) — why: server-side validation and the 15-day rule live in one place.
+- Admin role is granted by a trigger on auth.users from the `authorized_admins` email list (verified emails only) — why: no client-side email checks.
+- 15-day permanence rule: one project at a time; DB function locks the participant row (FOR UPDATE) and checks max(joined_at) — why: blocks concurrent bypasses. `src/lib/permanence.ts` mirrors it for display only.
+- Expelling sets `memberships.left_at` (soft delete) — why: keeps permanence history.
+- Brand images are Lovable assets in src/assets/*.asset.json, imported via src/components/site/brand-assets.ts.

@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { computeEligibility } from "@/lib/permanence";
+
+const now = new Date("2026-06-20T12:00:00Z");
+
+describe("15-day permanence rule", () => {
+  it("allows someone with no projects", () => {
+    expect(computeEligibility([], now).eligible).toBe(true);
+  });
+  it("blocks a new project 10 days after joining", () => {
+    const r = computeEligibility([{ joined_at: "2026-06-10T12:00:00Z" }], now);
+    expect(r.eligible).toBe(false);
+    expect(r.eligibleAt?.toISOString()).toBe("2026-06-25T12:00:00.000Z");
+  });
+  it("allows a new project once 15 days have passed", () => {
+    expect(computeEligibility([{ joined_at: "2026-06-05T12:00:00Z" }], now).eligible).toBe(true);
+  });
+  it("counts from the most recent join", () => {
+    const r = computeEligibility([{ joined_at: "2026-05-01T12:00:00Z" }, { joined_at: "2026-06-15T12:00:00Z" }], now);
+    expect(r.eligible).toBe(false);
+  });
+  it("blocks a second project from the same application on the same day", () => {
+    expect(computeEligibility([{ joined_at: "2026-06-20T11:00:00Z" }], now).eligible).toBe(false);
+  });
+});
