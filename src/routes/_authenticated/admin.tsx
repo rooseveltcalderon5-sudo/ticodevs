@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -82,7 +83,9 @@ function AdminPage() {
       if (!u.user) return { isAdmin: false, email: "" };
       const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id).eq("role", "admin");
       if (error) throw new Error(error.message);
-      return { isAdmin: (data?.length ?? 0) > 0, email: u.user.email ?? "" };
+      const { data: authorized, error: roleError } = await supabase.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
+      if (roleError) throw new Error(roleError.message);
+      return { isAdmin: authorized === true && (data?.length ?? 0) > 0, email: u.user.email ?? "" };
     },
   });
 
@@ -94,7 +97,7 @@ function AdminPage() {
   }
 
   if (role.isPending) return <Centered><Loader2 className="h-8 w-8 animate-spin text-gold" /></Centered>;
-  if (role.isError) return <Centered><p>No se pudo verificar tu acceso. <button className="text-gold underline" onClick={() => role.refetch()}>Reintentar</button></p></Centered>;
+  if (role.isError) return <Centered><p>No se pudo verificar tu acceso. <Button variant="plain" className="text-gold underline" onClick={() => role.refetch()}>Reintentar</Button></p></Centered>;
   if (!role.data.isAdmin) {
     return (
       <Centered>
@@ -103,7 +106,7 @@ function AdminPage() {
           <h1 className="mt-3 font-display text-2xl font-bold uppercase">Sin acceso</h1>
           <p className="mt-2 text-sm text-muted-foreground">La cuenta {role.data.email} no está autorizada para el panel de administración.</p>
           <div className="mt-5 flex justify-center gap-3">
-            <button onClick={signOut} className="rounded-md border border-border px-4 py-2 text-sm">Cerrar sesión</button>
+            <Button variant="plain" onClick={signOut} className="rounded-md border border-border px-4 py-2 text-sm">Cerrar sesión</Button>
             <Link to="/" className="rounded-md bg-gold-gradient px-4 py-2 text-sm font-semibold text-primary-foreground">Ir al inicio</Link>
           </div>
         </div>
@@ -147,15 +150,15 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
               <p className="truncate text-xs text-muted-foreground">{email}</p>
             </div>
           </Link>
-          <button onClick={onSignOut} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm hover:border-gold">
+          <Button variant="plain" onClick={onSignOut} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm hover:border-gold">
             <LogOut className="h-4 w-4" /> Salir
-          </button>
+          </Button>
         </div>
         <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6" aria-label="Secciones del panel">
           {(["solicitudes", "proyectos", "permanencia"] as Tab[]).map((t) => (
-            <button key={t} onClick={() => set({ tab: t })} className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium capitalize ${search.tab === t ? "border-gold text-gold" : "border-transparent text-muted-foreground"}`}>
+            <Button variant="plain" key={t} onClick={() => set({ tab: t })} className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium capitalize ${search.tab === t ? "border-gold text-gold" : "border-transparent text-muted-foreground"}`}>
               {t === "proyectos" ? "Miembros por proyecto" : t}
-            </button>
+            </Button>
           ))}
         </nav>
       </header>
@@ -165,7 +168,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => void 
         ) : data.isError ? (
           <div role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
             <p>No se pudieron cargar los datos. Revisa tu conexión.</p>
-            <button onClick={() => data.refetch()} className="mt-3 inline-flex items-center gap-1.5 text-gold"><RefreshCw className="h-4 w-4" /> Reintentar</button>
+            <Button variant="plain" onClick={() => data.refetch()} className="mt-3 inline-flex items-center gap-1.5 text-gold"><RefreshCw className="h-4 w-4" /> Reintentar</Button>
           </div>
         ) : search.tab === "solicitudes" ? (
           <Applications data={data.data} search={search} set={set} />
@@ -204,10 +207,10 @@ function Applications({ data, search, set }: { data: AdminData; search: { q: str
     <div>
       <div className="grid grid-cols-3 gap-3">
         {(["pendiente", "aceptada", "rechazada"] as const).map((s) => (
-          <button key={s} onClick={() => set({ status: search.status === s ? "todas" : s })} className={`rounded-lg border p-4 text-left ${search.status === s ? "border-gold bg-gold-soft" : "border-border bg-card"}`}>
+          <Button variant="plain" key={s} onClick={() => set({ status: search.status === s ? "todas" : s })} className={`rounded-lg border p-4 text-left ${search.status === s ? "border-gold bg-gold-soft" : "border-border bg-card"}`}>
             <p className="text-2xl font-bold">{counts[s]}</p>
             <p className="text-xs capitalize text-muted-foreground">{s === "pendiente" ? "Pendientes" : s === "aceptada" ? "Aceptadas" : "Rechazadas"}</p>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_180px_220px]">
@@ -266,9 +269,9 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="rounded-md bg-charcoal px-3 py-1.5 font-mono text-sm">{app.phone}</span>
-        <button onClick={() => copyText(app.phone)} className="inline-flex items-center gap-1.5 rounded-md border border-gold/40 px-3 py-1.5 text-sm text-gold hover:bg-gold-soft">
+        <Button variant="plain" onClick={() => copyText(app.phone)} className="inline-flex items-center gap-1.5 rounded-md border border-gold/40 px-3 py-1.5 text-sm text-gold hover:bg-gold-soft">
           <Copy className="h-3.5 w-3.5" /> Copiar teléfono
-        </button>
+        </Button>
       </div>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-muted-foreground">Experiencia</dt><dd className="whitespace-pre-wrap break-words">{app.experience}</dd></div>
@@ -289,19 +292,19 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
           const pending = decide.isPending && decide.variables?.id === ap.id;
           return (
             <li key={ap.id} className="rounded-lg border border-border bg-background/50 p-3">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{name}</p>
+                  <p className="break-words font-medium">{name}</p>
                   <p className="text-xs text-muted-foreground">{ap.decided_at ? `Decidido ${fmt(ap.decided_at)}` : "Sin decidir"}</p>
                 </div>
                 {ap.status === "pendiente" ? (
                   <div className="flex gap-2">
-                    <button disabled={decide.isPending} onClick={() => decide.mutate({ id: ap.id, decision: "aceptada" })} className="inline-flex items-center gap-1 rounded-md bg-success/20 px-3 py-1.5 text-sm font-medium text-success disabled:opacity-50">
+                    <Button variant="plain" disabled={decide.isPending} onClick={() => decide.mutate({ id: ap.id, decision: "aceptada" })} className="inline-flex items-center gap-1 rounded-md bg-success/20 px-3 py-1.5 text-sm font-medium text-success disabled:opacity-50">
                       {pending && decide.variables?.decision === "aceptada" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Aceptar
-                    </button>
-                    <button disabled={decide.isPending} onClick={() => decide.mutate({ id: ap.id, decision: "rechazada" })} className="inline-flex items-center gap-1 rounded-md bg-destructive/20 px-3 py-1.5 text-sm font-medium text-destructive disabled:opacity-50">
+                    </Button>
+                    <Button variant="plain" disabled={decide.isPending} onClick={() => decide.mutate({ id: ap.id, decision: "rechazada" })} className="inline-flex items-center gap-1 rounded-md bg-destructive/20 px-3 py-1.5 text-sm font-medium text-destructive disabled:opacity-50">
                       {pending && decide.variables?.decision === "rechazada" ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />} Rechazar
-                    </button>
+                    </Button>
                   </div>
                 ) : <StatusBadge status={ap.status} />}
               </div>
@@ -310,7 +313,7 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
                   <p className="text-muted-foreground">Agregar manualmente al grupo de WhatsApp de <strong className="text-foreground">{name}</strong>:</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <span>{app.full_name} · <span className="font-mono">{app.phone}</span></span>
-                    <button onClick={() => copyText(`${app.full_name} - ${app.phone}`, "Datos copiados")} className="text-gold underline">Copiar datos</button>
+                    <Button variant="plain" onClick={() => copyText(`${app.full_name} - ${app.phone}`, "Datos copiados")} className="text-gold underline">Copiar datos</Button>
                   </div>
                 </div>
               )}
@@ -319,9 +322,9 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
         })}
       </ul>
 
-      <button onClick={() => setShowHistory((v) => !v)} className="mt-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-gold">
+      <Button variant="plain" onClick={() => setShowHistory((v) => !v)} className="mt-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-gold">
         <History className="h-4 w-4" /> {showHistory ? "Ocultar historial" : "Ver historial"}
-      </button>
+      </Button>
       {showHistory && (
         <ol className="mt-2 space-y-1 border-l border-gold/30 pl-4 text-sm">
           {[...app.application_events].sort((x, y) => x.created_at.localeCompare(y.created_at)).map((e) => (
@@ -356,22 +359,22 @@ function ProjectMembers({ data }: { data: AdminData }) {
                 {active.map((m) => {
                   const days = Math.floor((Date.now() - new Date(m.joined_at).getTime()) / 86400000);
                   return (
-                    <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+                    <li key={m.id} className="grid grid-cols-1 items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                       <div className="min-w-0">
-                        <p className="truncate font-medium">{m.participants?.full_name}</p>
+                        <p className="break-words font-medium">{m.participants?.full_name}</p>
                         <p className="text-xs text-muted-foreground">
                           <span className="font-mono">{m.participants?.phone}</span> · Ingresó {fmt(m.joined_at)} · {days} día(s) en el proyecto
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <button onClick={() => copyText(m.participants?.phone ?? "")} aria-label="Copiar teléfono" className="rounded-md border border-border p-2 hover:border-gold"><Copy className="h-4 w-4" /></button>
-                        <button
+                        <Button variant="plain" onClick={() => copyText(m.participants?.phone ?? "")} aria-label="Copiar teléfono" className="rounded-md border border-border p-2 hover:border-gold"><Copy className="h-4 w-4" /></Button>
+                        <Button variant="plain"
                           disabled={remove.isPending}
                           onClick={() => { if (window.confirm(`¿Expulsar a ${m.participants?.full_name} de ${p.name}?`)) remove.mutate(m.id); }}
                           className="inline-flex items-center gap-1 rounded-md bg-destructive/20 px-3 py-1.5 text-sm text-destructive disabled:opacity-50"
                         >
                           <UserMinus className="h-4 w-4" /> Expulsar
-                        </button>
+                        </Button>
                       </div>
                     </li>
                   );

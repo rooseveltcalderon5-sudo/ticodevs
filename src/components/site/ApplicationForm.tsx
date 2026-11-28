@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
@@ -70,9 +71,9 @@ export function ApplicationForm() {
         <p className="mt-2 text-muted-foreground">
           Tu solicitud quedó guardada. El equipo de Tico DEVs la revisará y te contactará por teléfono.
         </p>
-        <button onClick={() => { setDone(false); submit.reset(); }} className="mt-6 rounded-md border border-gold/50 px-4 py-2 text-sm text-gold hover:bg-gold-soft">
+        <Button variant="plain" onClick={() => { setDone(false); submit.reset(); }} className="mt-6 rounded-md border border-gold/50 px-4 py-2 text-sm text-gold hover:bg-gold-soft">
           Enviar otra solicitud
-        </button>
+        </Button>
       </div>
     );
   }
@@ -144,14 +145,14 @@ export function ApplicationForm() {
         </div>
       )}
 
-      <button
+      <Button variant="plain"
         type="submit"
         disabled={submit.isPending}
         className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-gold-gradient px-6 py-3 font-semibold text-primary-foreground shadow-gold disabled:opacity-60 sm:w-auto"
       >
         {submit.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
         {submit.isPending ? "Enviando…" : submit.isError ? "Reintentar envío" : "Enviar solicitud"}
-      </button>
+      </Button>
       <p className="text-xs text-muted-foreground">Tus datos solo los ve la administración de Tico DEVs y nunca se publican.</p>
     </form>
   );

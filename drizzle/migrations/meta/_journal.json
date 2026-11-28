@@ -15,6 +15,13 @@
       "when": 1795810584849,
       "tag": "0001_permanence_one_at_a_time_and_expel",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795834429347,
+      "tag": "0002_restrict_role_checks_to_verified_caller",
+      "breakpoints": true
     }
   ]
 }

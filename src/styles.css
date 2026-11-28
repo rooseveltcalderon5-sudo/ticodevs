@@ -68,6 +68,9 @@
   --color-pitch-deep: var(--pitch-deep);
   --color-charcoal: var(--charcoal);
   --color-success: var(--success);
+  --color-google-background: var(--google-background);
+  --color-google-foreground: var(--google-foreground);
+  --color-google-border: var(--google-border);
   --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
@@ -107,6 +110,9 @@
   --pitch-deep: oklch(0.2 0.045 160);
   --charcoal: oklch(0.22 0.005 150);
   --success: oklch(0.7 0.15 150);
+  --google-background: oklch(1 0 0);
+  --google-foreground: oklch(0.24 0 0);
+  --google-border: oklch(0.565 0.005 145);
   --chart-1: oklch(0.79 0.125 84);
   --chart-2: oklch(0.55 0.1 158);
   --chart-3: oklch(0.7 0.01 150);

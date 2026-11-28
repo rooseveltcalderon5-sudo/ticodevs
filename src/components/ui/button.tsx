@@ -9,6 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        plain: "",
+        google: "border border-google-border bg-google-background text-google-foreground gap-2.5 hover:bg-google-background/90 [&_svg]:size-[18px]",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
