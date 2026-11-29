@@ -112,6 +112,7 @@ export type Database = {
           id: string
           participant_id: string
           phone: string
+          return_reason: string | null
           status: Database["public"]["Enums"]["request_status"]
         }
         Insert: {
@@ -124,6 +125,7 @@ export type Database = {
           id?: string
           participant_id: string
           phone: string
+          return_reason?: string | null
           status?: Database["public"]["Enums"]["request_status"]
         }
         Update: {
@@ -136,6 +138,7 @@ export type Database = {
           id?: string
           participant_id?: string
           phone?: string
+          return_reason?: string | null
           status?: Database["public"]["Enums"]["request_status"]
         }
         Relationships: [
@@ -169,7 +172,7 @@ export type Database = {
           accepted_by: string | null
           application_id: string
           id: string
-          joined_at: string
+          joined_at: string | null
           left_at: string | null
           participant_id: string
           project_id: string
@@ -180,7 +183,7 @@ export type Database = {
           accepted_by?: string | null
           application_id: string
           id?: string
-          joined_at?: string
+          joined_at?: string | null
           left_at?: string | null
           participant_id: string
           project_id: string
@@ -191,7 +194,7 @@ export type Database = {
           accepted_by?: string | null
           application_id?: string
           id?: string
-          joined_at?: string
+          joined_at?: string | null
           left_at?: string | null
           participant_id?: string
           project_id?: string
@@ -298,6 +301,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirm_membership_entry: {
+        Args: { _membership_id: string }
+        Returns: undefined
+      }
       decide_application_project: {
         Args: {
           _application_project_id: string
@@ -324,6 +331,18 @@ export type Database = {
           _full_name: string
           _phone: string
           _project_ids: string[]
+        }
+        Returns: string
+      }
+      submit_application_v2: {
+        Args: {
+          _age: number
+          _comments: string
+          _experience: string
+          _full_name: string
+          _phone: string
+          _project_ids: string[]
+          _return_reason?: string
         }
         Returns: string
       }

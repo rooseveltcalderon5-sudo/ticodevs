@@ -249,7 +249,7 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
       if (error) throw new Error(error.message);
     },
     onSuccess: (_d, v) => {
-      toast.success(v.decision === "aceptada" ? "Ingreso aceptado y registrado" : "Solicitud rechazada");
+      toast.success(v.decision === "aceptada" ? "Solicitud aceptada; falta confirmar el ingreso real" : "Solicitud rechazada");
       qc.invalidateQueries({ queryKey: ["admin-data"] });
     },
     onError: (e) => {
@@ -279,7 +279,7 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
       </dl>
 
       <div className={`mt-4 rounded-md border p-3 text-sm ${elig.eligible ? "border-success/40 bg-success/10" : "border-gold/40 bg-gold-soft"}`}>
-        {elig.eligible ? (
+        {elig.pendingEntry ? <p>Incorporación aceptada sin ingreso real confirmado; los 15 días aún no empiezan.</p> : elig.eligible ? (
           <p>✓ Cumple la regla de 15 días: puede ingresar a un proyecto.</p>
         ) : (
           <p>⏳ Último ingreso {fmt(elig.lastJoinedAt?.toISOString())}. Podrá ingresar a otro proyecto el <strong>{fmt(elig.eligibleAt?.toISOString())}</strong> ({formatRemaining(elig.remainingMs)}).</p>
@@ -353,20 +353,22 @@ function ProjectMembers({ data }: { data: AdminData }) {
         return (
           <section key={p.id} className="rounded-xl border border-border bg-card p-5">
             <h2 className="font-display text-2xl font-bold uppercase">{p.name}</h2>
-            <p className="text-sm text-muted-foreground">{active.length} miembro(s) activo(s)</p>
+            <p className="text-sm text-muted-foreground">{active.filter((m) => m.joined_at !== null).length} miembro(s) activo(s) · {active.filter((m) => m.joined_at === null).length} ingreso(s) por confirmar</p>
             {active.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Aún no hay miembros.</p> : (
               <ul className="mt-4 divide-y divide-border">
                 {active.map((m) => {
-                  const days = Math.floor((Date.now() - new Date(m.joined_at).getTime()) / 86400000);
+                  const days = m.joined_at ? Math.floor((Date.now() - new Date(m.joined_at).getTime()) / 86400000) : 0;
                   return (
                     <li key={m.id} className="grid grid-cols-1 items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                       <div className="min-w-0">
                         <p className="break-words font-medium">{m.participants?.full_name}</p>
                         <p className="text-xs text-muted-foreground">
-                          <span className="font-mono">{m.participants?.phone}</span> · Ingresó {fmt(m.joined_at)} · {days} día(s) en el proyecto
+                          <span className="font-mono">{m.participants?.phone}</span> · Aceptado {fmt(m.accepted_at)}
+                          {m.joined_at ? ` · Ingresó ${fmt(m.joined_at)} · ${days} día(s) en el proyecto` : " · Ingreso real por confirmar"}
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        {!m.joined_at && <ConfirmEntry membershipId={m.id} />}
                         <Button variant="plain" onClick={() => copyText(m.participants?.phone ?? "")} aria-label="Copiar teléfono" className="rounded-md border border-border p-2 hover:border-gold"><Copy className="h-4 w-4" /></Button>
                         <Button variant="plain"
                           disabled={remove.isPending}
@@ -386,6 +388,24 @@ function ProjectMembers({ data }: { data: AdminData }) {
       })}
     </div>
   );
+}
+
+function ConfirmEntry({ membershipId }: { membershipId: string }) {
+  const qc = useQueryClient();
+  const confirm = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("confirm_membership_entry", { _membership_id: membershipId });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      toast.success("Ingreso real confirmado; comienza la permanencia de 15 días");
+      qc.invalidateQueries({ queryKey: ["admin-data"] });
+    },
+    onError: (e) => toast.error(decisionErrorMessage(e.message)),
+  });
+  return <Button variant="outline" size="sm" disabled={confirm.isPending} onClick={() => {
+    if (window.confirm("¿Confirmas que esta persona ya ingresó al proyecto? Los 15 días comienzan ahora.")) confirm.mutate();
+  }}>{confirm.isPending ? <Loader2 className="animate-spin" /> : <Check />} Confirmar ingreso</Button>;
 }
 
 function Permanence({ data }: { data: AdminData }) {
@@ -408,11 +428,11 @@ function Permanence({ data }: { data: AdminData }) {
                 {e.eligible ? "Apto" : "En permanencia"}
               </span>
             </div>
-            {!e.eligible && <p className="mt-2 text-sm">Podrá ingresar a otro proyecto el <strong>{fmt(e.eligibleAt?.toISOString())}</strong> · {formatRemaining(e.remainingMs)}</p>}
+            {e.pendingEntry ? <p className="mt-2 text-sm">Aceptado, esperando ingreso real. Los 15 días todavía no empiezan.</p> : !e.eligible && <p className="mt-2 text-sm">Podrá ingresar a otro proyecto el <strong>{fmt(e.eligibleAt?.toISOString())}</strong> · {formatRemaining(e.remainingMs)}</p>}
             <ol className="mt-3 space-y-1 border-l border-gold/30 pl-4 text-sm">
               {list.map((m) => (
                 <li key={m.id}>
-                  <span className="font-medium">{m.projects?.name}</span> — ingresó {fmt(m.joined_at)}
+                  <span className="font-medium">{m.projects?.name}</span> — aceptado {fmt(m.accepted_at)} · {m.joined_at ? `ingresó ${fmt(m.joined_at)}` : "ingreso por confirmar"}
                   {m.left_at ? <span className="text-destructive"> · expulsado {fmt(m.left_at)}</span> : <span className="text-success"> · activo</span>}
                 </li>
               ))}

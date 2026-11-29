@@ -7,6 +7,12 @@ describe("15-day permanence rule", () => {
   it("allows someone with no projects", () => {
     expect(computeEligibility([], now).eligible).toBe(true);
   });
+  it("does not start the 15 days until actual entry", () => {
+    const r = computeEligibility([{ joined_at: null }], now);
+    expect(r.eligibleAt).toBe(null);
+    expect(r.pendingEntry).toBe(true);
+    expect(r.eligible).toBe(false);
+  });
   it("blocks a new project 10 days after joining", () => {
     const r = computeEligibility([{ joined_at: "2026-06-10T12:00:00Z" }], now);
     expect(r.eligible).toBe(false);

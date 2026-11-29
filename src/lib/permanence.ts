@@ -2,13 +2,14 @@
 export const PERMANENCE_DAYS = 15;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type MembershipLike = { joined_at: string };
+export type MembershipLike = { joined_at: string | null; left_at?: string | null };
 
 export type Eligibility = {
   lastJoinedAt: Date | null;
   eligibleAt: Date | null;
   remainingMs: number;
   eligible: boolean;
+  pendingEntry: boolean;
 };
 
 /**
@@ -17,14 +18,15 @@ export type Eligibility = {
  * even for projects requested in the same application.
  */
 export function computeEligibility(memberships: MembershipLike[], now: Date = new Date()): Eligibility {
-  const relevant = memberships;
+  const pendingEntry = memberships.some((m) => m.joined_at === null && !m.left_at);
+  const relevant = memberships.filter((m) => m.joined_at !== null);
   if (relevant.length === 0) {
-    return { lastJoinedAt: null, eligibleAt: null, remainingMs: 0, eligible: true };
+    return { lastJoinedAt: null, eligibleAt: null, remainingMs: 0, eligible: !pendingEntry, pendingEntry };
   }
-  const last = Math.max(...relevant.map((m) => new Date(m.joined_at).getTime()));
+  const last = Math.max(...relevant.map((m) => m.joined_at ? new Date(m.joined_at).getTime() : 0));
   const eligibleAt = new Date(last + PERMANENCE_DAYS * DAY_MS);
   const remainingMs = Math.max(0, eligibleAt.getTime() - now.getTime());
-  return { lastJoinedAt: new Date(last), eligibleAt, remainingMs, eligible: remainingMs === 0 };
+  return { lastJoinedAt: new Date(last), eligibleAt, remainingMs, eligible: !pendingEntry && remainingMs === 0, pendingEntry };
 }
 
 export function formatRemaining(ms: number): string {

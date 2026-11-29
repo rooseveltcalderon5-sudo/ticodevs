@@ -49,6 +49,9 @@ export function decisionErrorMessage(raw: string | undefined): string {
   }
   if (raw.includes("not_authorized")) return "Tu cuenta no tiene permiso de administrador.";
   if (raw.includes("already_decided")) return "Esta solicitud ya fue decidida. Actualiza la página.";
+  if (raw.includes("pending_entry")) return "Hay una incorporación aceptada sin ingreso confirmado. Confirma primero el ingreso real.";
+  if (raw.includes("already_joined")) return "El ingreso ya fue confirmado.";
+  if (raw.includes("already_removed")) return "Esta incorporación ya fue retirada.";
   if (raw.includes("already_member")) return "Esta persona ya pertenece a ese proyecto.";
   return "No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.";
 }
