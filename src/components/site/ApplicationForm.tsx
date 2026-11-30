@@ -3,10 +3,10 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { applicationSchema, submissionErrorMessage } from "@/lib/application-schema";
+import { applicationSchema, submissionErrorMessage, type ApplicationInput } from "@/lib/application-schema";
 import { projectsQuery } from "@/lib/projects-query";
 
-type Errors = Partial<Record<"fullName" | "age" | "phone" | "experience" | "comments" | "projectIds", string>>;
+type Errors = Partial<Record<keyof ApplicationInput, string>>;
 
 const fieldCls =
   "w-full rounded-md border border-input bg-charcoal px-3 py-2.5 text-foreground placeholder:text-muted-foreground/70 focus:border-gold focus:outline-hidden focus:ring-2 focus:ring-gold/30";
@@ -20,16 +20,18 @@ export function ApplicationForm() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const submit = useMutation({
-    mutationFn: async (input: { fullName: string; age: number; phone: string; experience: string; comments: string; projectIds: string[] }) => {
-      const { error } = await supabase.rpc("submit_application", {
+    mutationFn: async (input: ApplicationInput) => {
+      const { data, error } = await supabase.rpc("submit_application_v2", {
         _full_name: input.fullName,
         _age: input.age,
         _phone: input.phone,
         _experience: input.experience,
         _comments: input.comments,
         _project_ids: input.projectIds,
+        _return_reason: input.returnReason,
       });
       if (error) throw new Error(error.message);
+      if (!data) throw new Error("save_not_confirmed");
     },
     onSuccess: () => {
       setDone(true);
@@ -48,6 +50,7 @@ export function ApplicationForm() {
       phone: fd.get("phone") ?? "",
       experience: fd.get("experience") ?? "",
       comments: fd.get("comments") ?? "",
+      returnReason: fd.get("returnReason") ?? "",
       projectIds: selected,
     });
     if (!parsed.success) {
@@ -118,7 +121,7 @@ export function ApplicationForm() {
         </div>
         <div>
           <label htmlFor="age" className="mb-1 block text-sm font-medium">Edad *</label>
-          <input id="age" name="age" type="number" inputMode="numeric" min={10} max={99} className={fieldCls} aria-invalid={!!errors.age} />
+          <input id="age" name="age" type="number" inputMode="numeric" min={11} max={99} className={fieldCls} aria-invalid={!!errors.age} />
           {err("age")}
         </div>
       </div>
@@ -136,6 +139,13 @@ export function ApplicationForm() {
         <label htmlFor="comments" className="mb-1 block text-sm font-medium">Comentarios adicionales</label>
         <textarea id="comments" name="comments" rows={3} maxLength={1500} className={fieldCls} />
         {err("comments")}
+      </div>
+
+      <div>
+        <label htmlFor="returnReason" className="mb-1 block text-sm font-medium">Si regresas tras una expulsión: ¿por qué deberíamos volver a confiar en ti?</label>
+        <textarea id="returnReason" name="returnReason" rows={3} maxLength={1500} className={fieldCls} />
+        <p className="mt-1 text-xs text-muted-foreground">Obligatorio si fuiste expulsado. Puedes volver a solicitar ingreso al mismo u otro proyecto después de 30 días.</p>
+        {err("returnReason")}
       </div>
 
       {submit.isError && (

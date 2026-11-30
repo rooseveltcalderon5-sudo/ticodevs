@@ -276,10 +276,11 @@ function ApplicationCard({ app, memberships }: { app: AdminData["apps"][number];
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div><dt className="text-muted-foreground">Experiencia</dt><dd className="whitespace-pre-wrap break-words">{app.experience}</dd></div>
         <div><dt className="text-muted-foreground">Comentarios</dt><dd className="whitespace-pre-wrap break-words">{app.comments || "—"}</dd></div>
+        {app.return_reason && <div className="sm:col-span-2"><dt className="text-muted-foreground">Motivo para recuperar la confianza</dt><dd className="whitespace-pre-wrap break-words">{app.return_reason}</dd></div>}
       </dl>
 
       <div className={`mt-4 rounded-md border p-3 text-sm ${elig.eligible ? "border-success/40 bg-success/10" : "border-gold/40 bg-gold-soft"}`}>
-        {elig.pendingEntry ? <p>Incorporación aceptada sin ingreso real confirmado; los 15 días aún no empiezan.</p> : elig.eligible ? (
+        {elig.returnRemainingMs > 0 ? <p>Tras expulsión: podrá solicitar reingreso el <strong>{fmt(elig.returnAt?.toISOString())}</strong> · {formatRemaining(elig.returnRemainingMs)}.</p> : elig.pendingEntry ? <p>Incorporación aceptada sin ingreso real confirmado; los 15 días aún no empiezan.</p> : elig.eligible ? (
           <p>✓ Cumple la regla de 15 días: puede ingresar a un proyecto.</p>
         ) : (
           <p>⏳ Último ingreso {fmt(elig.lastJoinedAt?.toISOString())}. Podrá ingresar a otro proyecto el <strong>{fmt(elig.eligibleAt?.toISOString())}</strong> ({formatRemaining(elig.remainingMs)}).</p>
@@ -425,10 +426,10 @@ function Permanence({ data }: { data: AdminData }) {
                 <p className="font-mono text-xs text-muted-foreground">{first?.participants?.phone}</p>
               </div>
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${e.eligible ? "bg-success/15 text-success" : "bg-gold-soft text-gold"}`}>
-                {e.eligible ? "Apto" : "En permanencia"}
+                {e.returnRemainingMs > 0 ? "Espera por expulsión" : e.eligible ? "Apto" : e.pendingEntry ? "Ingreso pendiente" : "En permanencia"}
               </span>
             </div>
-            {e.pendingEntry ? <p className="mt-2 text-sm">Aceptado, esperando ingreso real. Los 15 días todavía no empiezan.</p> : !e.eligible && <p className="mt-2 text-sm">Podrá ingresar a otro proyecto el <strong>{fmt(e.eligibleAt?.toISOString())}</strong> · {formatRemaining(e.remainingMs)}</p>}
+            {e.returnRemainingMs > 0 ? <p className="mt-2 text-sm">Podrá solicitar reingreso el <strong>{fmt(e.returnAt?.toISOString())}</strong> · {formatRemaining(e.returnRemainingMs)}. Debe explicar por qué recuperar la confianza.</p> : e.pendingEntry ? <p className="mt-2 text-sm">Aceptado, esperando ingreso real. Los 15 días todavía no empiezan.</p> : !e.eligible && <p className="mt-2 text-sm">Podrá ingresar a otro proyecto el <strong>{fmt(e.eligibleAt?.toISOString())}</strong> · {formatRemaining(e.remainingMs)}</p>}
             <ol className="mt-3 space-y-1 border-l border-gold/30 pl-4 text-sm">
               {list.map((m) => (
                 <li key={m.id}>

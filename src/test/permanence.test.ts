@@ -4,6 +4,15 @@ import { computeEligibility } from "@/lib/permanence";
 const now = new Date("2026-06-20T12:00:00Z");
 
 describe("15-day permanence rule", () => {
+  it("blocks return one millisecond before exactly 30 days from expulsion", () => {
+    const r = computeEligibility([{ joined_at: "2026-01-01T12:00:00Z", left_at: "2026-01-31T12:00:00Z" }], new Date("2026-03-02T11:59:59.999Z"));
+    expect(r.eligible).toBe(false);
+    expect(r.returnAt?.toISOString()).toBe("2026-03-02T12:00:00.000Z");
+    expect(r.returnRemainingMs).toBe(1);
+  });
+  it("allows return eligibility exactly 30 days from expulsion", () => {
+    expect(computeEligibility([{ joined_at: "2026-01-01T12:00:00Z", left_at: "2026-01-31T12:00:00Z" }], new Date("2026-03-02T12:00:00Z")).eligible).toBe(true);
+  });
   it("allows someone with no projects", () => {
     expect(computeEligibility([], now).eligible).toBe(true);
   });

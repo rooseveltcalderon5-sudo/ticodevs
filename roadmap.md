@@ -1,8 +1,11 @@
 # Roadmap
+- [x] Agregar imagen original de Donovan en liderazgo conservando Co-CEO.
+- [x] Autorizar mathiasrojasfdez@gmail.com sin retirar calderonroosevelt50@gmail.com.
+- [ ] Aplicar edad mínima de 11 años y probar rechazo a los 10 / admisión a los 11.
 - [ ] Verificar panel real: aceptar, rechazar, copiar teléfono, historial, persistencia y expulsar.
 - [ ] Cerrar consulta de roles ajenos detectada en la revisión de seguridad y probar lectura/escritura sin autorización.
 - [ ] Separar aceptación e ingreso efectivo: confirmar ingreso después de agregar manualmente al grupo, iniciar los 15 días entonces.
 - [ ] Tras expulsión, bloquear solicitudes al mismo u otro proyecto durante un mes y exigir motivo para volver a confiar.
-- [ ] Confirmar duración exacta del mes y edad mínima; no imponer políticas no confirmadas.
+- [ ] Aplicar espera de exactamente 30 días tras expulsión; edad mínima confirmada de 11 años.
 - [ ] Documentar pruebas realizadas y pendientes sin simular resultados.
-- [ ] Datos de contacto públicos de Tico DEVs (esperando información del dueño).
+- [x] No mostrar correo ni teléfono de contacto públicos.

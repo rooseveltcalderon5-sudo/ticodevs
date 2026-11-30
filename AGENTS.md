@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Private data (applications, participants, memberships, events) is readable only via RLS `has_role(auth.uid(),'admin')`; no table write grants to clients — why: browser requests can't be trusted.
-- All writes go through SECURITY DEFINER RPCs: `submit_application` (public, validated), `decide_application_project`, `confirm_membership_entry` and `remove_membership` (admin-checked) — why: server-side validation and the 15-day rule live in one place.
+- All writes go through SECURITY DEFINER RPCs: `submit_application_v2` (public, validated), `decide_application_project`, `confirm_membership_entry` and `remove_membership` (admin-checked); application and membership triggers enforce return and age eligibility — why: clients cannot bypass business validation.
 - Admin role is granted by a trigger on auth.users from the `authorized_admins` email list (verified emails only) — why: no client-side email checks.
 - Acceptance inserts a membership with null joined_at; confirm_membership_entry starts actual entry. Both decisions and confirmation lock the participant row and check prior joined_at — why: approval must not start permanence or permit concurrent bypasses. src/lib/permanence.ts mirrors the rule for display only.
 - Expelling sets `memberships.left_at` (soft delete) — why: keeps permanence history.

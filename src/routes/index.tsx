@@ -153,6 +153,8 @@ function Index() {
               <article key={l.name} className={`rounded-xl border bg-card p-6 text-center ${l.founder ? "border-gold/60 shadow-gold" : "border-border"}`}>
                 {l.founder ? (
                   <img src={assets.founder} alt="" width={96} height={96} loading="lazy" className="mx-auto h-24 w-24 rounded-full border-2 border-gold object-cover object-top [image-rendering:pixelated]" />
+                ) : l.name === "Donovan" ? (
+                  <img src={assets.donovan} alt="Personaje pixelado de Donovan, Co-CEO de Tico DEVs" width={96} height={96} loading="lazy" className="mx-auto h-24 w-24 rounded-full border-2 border-gold object-cover [image-rendering:pixelated]" />
                 ) : (
                   <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-gold/50 bg-pitch font-display text-4xl font-bold text-gold" aria-hidden>
                     {l.name.charAt(0)}

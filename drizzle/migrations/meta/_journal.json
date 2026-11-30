@@ -36,6 +36,20 @@
       "when": 1795922422747,
       "tag": "0004_expulsion_return_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795996889605,
+      "tag": "0005_minimum_age_eleven",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795996915001,
+      "tag": "0006_return_after_exactly_thirty_days",
+      "breakpoints": true
     }
   ]
 }
